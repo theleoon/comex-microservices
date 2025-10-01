@@ -1,17 +1,25 @@
 package br.com.alura.comex.service;
 
 import br.com.alura.comex.model.Produto;
-import br.com.alura.comex.repository.*;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Component;
+import br.com.alura.comex.repository.ProdutoRepository;
 
-@Component
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+@Service
 public class ProdutoService {
 
     @Autowired
     private ProdutoRepository repository;
 
-    public void cadastrar(Produto obj) {
-        repository.save(obj);
+    public void cadastrar(Produto produto) {
+        if (produto == null) return;
+        repository.save(produto);
+    }
+
+    public List<Produto> listarTodos() {
+        return repository.findAll();
     }
 }
