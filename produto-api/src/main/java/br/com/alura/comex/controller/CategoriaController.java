@@ -10,7 +10,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import br.com.alura.comex.dto.request.CadastrarCategoriaRequest;
+import br.com.alura.comex.http.UsuarioClient;
 import br.com.alura.comex.service.CategoriaService;
+import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
 import jakarta.transaction.Transactional;
 import jakarta.validation.Valid;
 
@@ -21,12 +23,21 @@ public class CategoriaController {
     @Autowired
     private CategoriaService categoriaService;
 
+    @Autowired
+    private UsuarioClient usuarioClient;
+
     @PostMapping
     @Transactional
+    @CircuitBreaker(name = "validarToken", fallbackMethod = "")
     public ResponseEntity<String> cadastra(@RequestBody @Valid CadastrarCategoriaRequest cadastrarCategoria,
             BindingResult result) {
+
         if (result.hasErrors()) {
             return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
+        }
+
+        if (!usuarioClient.tokenValido()) {
+            return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
         }
 
         try {

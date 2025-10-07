@@ -10,7 +10,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import br.com.alura.comex.dto.request.CadastrarProdutosRequest;
+import br.com.alura.comex.http.UsuarioClient;
 import br.com.alura.comex.service.ProdutoService;
+import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
 import jakarta.transaction.Transactional;
 import jakarta.validation.Valid;
 
@@ -21,9 +23,16 @@ public class ProdutoController {
     @Autowired
     private ProdutoService produtoService;
 
+    @Autowired
+    private UsuarioClient usuarioClient;
+
     @PostMapping
     @Transactional
+    @CircuitBreaker(name = "validarToken", fallbackMethod = "")
     public ResponseEntity<String> cadastra(@RequestBody @Valid CadastrarProdutosRequest body, BindingResult result) {
+        if (!usuarioClient.tokenValido()) {
+            return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
+        }
         if (result.hasErrors()) {
             return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
         }
