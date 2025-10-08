@@ -19,8 +19,9 @@ public class AuthClient {
 
     public TokenValidationResponse validateToken(String bearerToken) {
         return client.post()
-                .uri("/token/validation")
-                .header(HttpHeaders.AUTHORIZATION, bearerToken)
+                .uri("/login/token/validate")
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(new TokenValidationRequest(bearerToken))
                 .retrieve()
                 .body(TokenValidationResponse.class);
     }
