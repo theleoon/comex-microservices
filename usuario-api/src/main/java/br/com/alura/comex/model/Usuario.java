@@ -11,40 +11,30 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
+@Getter
+@Setter
+@AllArgsConstructor
+@NoArgsConstructor
 @Entity
 public class Usuario implements UserDetails {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private int id;
+    private Long id;
     
     private String email;
     private String senha;
 
-    public Usuario() {
-    }
-    
-    public Usuario(String email, String senha) {
-        this.email = email;
-        this.senha = senha;
+    public Usuario(String email, String senha){
+        this.setEmail(email);
+        this.setSenha(senha);
     }
 
-    public String getEmail() {
-        return email;
-    }
-
-    public void setEmail(String email) {
-        this.email = email;
-    }
-
-    public String getSenha() {
-        return senha;
-    }
-
-    public void setSenha(String senha) {
-        this.senha = senha;
-    }
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
@@ -59,10 +49,6 @@ public class Usuario implements UserDetails {
     @Override
     public String getUsername() {
         return email;
-    }
-
-    public String getLogin() {
-        return this.email;
     }
     
 }
