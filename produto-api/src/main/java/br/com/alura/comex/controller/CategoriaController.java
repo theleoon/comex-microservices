@@ -1,5 +1,12 @@
 package br.com.alura.comex.controller;
 
+import java.util.Map;
+import java.util.Properties;
+
+import org.apache.kafka.clients.producer.KafkaProducer;
+import org.apache.kafka.clients.producer.ProducerConfig;
+import org.apache.kafka.clients.producer.ProducerRecord;
+import org.apache.kafka.common.serialization.StringSerializer;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -47,6 +54,24 @@ public class CategoriaController {
             return new ResponseEntity<>(HttpStatus.CONFLICT);
         }
 
+        KafkaProducer kafkaProducer = new KafkaProducer<String, String>(properties());
+
+        ProducerRecord producerRecord = new ProducerRecord<>("PRODUTO_CATEGORIA_CRIADA", cadastrarCategoria.getNome());
+
+        try {
+            kafkaProducer.send(producerRecord).get();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
         return new ResponseEntity<>(HttpStatus.CREATED);
+    }
+
+    private Properties properties() {
+        Properties properties = new Properties();
+        properties.setProperty(ProducerConfig.BOOTSTRAP_SERVERS_CONFIG, "127.0.0.1:9092");
+        properties.setProperty(ProducerConfig.KEY_SERIALIZER_CLASS_CONFIG, StringSerializer.class.getName());
+        properties.setProperty(ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG, StringSerializer.class.getName());
+        return properties;
     }
 }
