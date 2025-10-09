@@ -42,7 +42,7 @@ public class AuthController {
     @PostMapping("/init")
     public HttpStatus inicializaNovoUsuario() {
 
-        String login = "admin";
+        String login = "admin@comex.com";
         String senha = "12345678";
         usuarioService.save(login, senha);
 
