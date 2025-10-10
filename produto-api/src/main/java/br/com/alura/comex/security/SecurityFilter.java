@@ -24,10 +24,8 @@ public class SecurityFilter extends OncePerRequestFilter {
 
     private final RestClient restClient;
 
-    public SecurityFilter(RestClient.Builder builder, @Value("${auth.base-url}") String baseUrl) {
-        this.restClient = builder
-                .baseUrl(baseUrl)
-                .build();
+    public SecurityFilter(RestClient.Builder restClientBuilder) {
+        this.restClient = restClientBuilder.build();
     }
 
     @Override
@@ -41,7 +39,7 @@ public class SecurityFilter extends OncePerRequestFilter {
                 var requestDto = new RequestTokenDTO(tokenJWT);
 
                 var responseDto = restClient.post()
-                        .uri("/login/validate")
+                        .uri("http://UsuarioAPI/login/validate")
                         .contentType(MediaType.APPLICATION_JSON)
                         .body(requestDto)
                         .retrieve() 
