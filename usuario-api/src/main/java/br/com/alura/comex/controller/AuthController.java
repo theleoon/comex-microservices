@@ -52,10 +52,10 @@ public class AuthController {
         if(authentication.isAuthenticated()){
                 // Envia mensagem na fila do RabbitMQ
                 var loginEvent = new LoginEventDTO(tokenJWT, dados.login(), true, "AUTH");
-                rabbitTemplate.convertAndSend(ROUTING_KEY, loginEvent.toString());
+                rabbitTemplate.convertAndSend(ROUTING_KEY, loginEvent);
         } else {
                 var loginEvent = new LoginEventDTO(tokenJWT, dados.login(), true, "BLOCK");
-                rabbitTemplate.convertAndSend(ROUTING_KEY, loginEvent.toString());
+                rabbitTemplate.convertAndSend(ROUTING_KEY, loginEvent);
         }       
 
         return ResponseEntity.ok(new DadosTokenJWT(tokenJWT));
