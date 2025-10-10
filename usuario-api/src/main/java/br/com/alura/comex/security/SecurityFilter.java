@@ -8,6 +8,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
+import br.com.alura.comex.model.Usuario;
 import br.com.alura.comex.repository.UsuarioRepository;
 import br.com.alura.comex.service.TokenService;
 import jakarta.servlet.FilterChain;
@@ -31,9 +32,14 @@ public class SecurityFilter extends OncePerRequestFilter {
 
         if (tokenJWT != null) {
             var subject = tokenService.getSubject(tokenJWT);
-            var usuario = repository.findByEmail(subject);
+            Usuario usuario = repository.findByEmail(subject);
+
+            // System.out.println(subject);
+            // System.out.println(usuario);
 
             var authentication = new UsernamePasswordAuthenticationToken(usuario, null, usuario.getAuthorities());
+
+            // System.out.println(authentication);
             SecurityContextHolder.getContext().setAuthentication(authentication);
         }
 

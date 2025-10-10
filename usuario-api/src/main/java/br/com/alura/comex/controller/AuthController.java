@@ -10,7 +10,10 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import br.com.alura.comex.model.RequestTokenDTO;
 import br.com.alura.comex.model.Usuario;
+import br.com.alura.comex.model.ValidateTokenDTO;
+import br.com.alura.comex.repository.UsuarioRepository;
 import br.com.alura.comex.security.DadosTokenJWT;
 import br.com.alura.comex.service.TokenService;
 import br.com.alura.comex.service.UsuarioService;
@@ -22,6 +25,9 @@ public class AuthController {
 
     @Autowired
     private AuthenticationManager manager;
+
+    @Autowired
+    private UsuarioRepository usuarioRepository;
 
     @Autowired
     private TokenService tokenService;
@@ -48,4 +54,25 @@ public class AuthController {
 
         return HttpStatus.CREATED;
     }
+
+    @PostMapping("/validate")
+    public ResponseEntity<ValidateTokenDTO> validar(@RequestBody RequestTokenDTO dto) {
+        boolean isValid = false;
+
+        try {
+
+            String subject = tokenService.getSubject(dto.token());
+            if (subject != null) {
+                isValid = usuarioRepository.existsByEmail(subject);
+            }
+        } catch (Exception e) {
+
+           System.out.println("Tentativa de validação de token falhou: "); 
+           System.out.println(e.getMessage());
+        }
+
+        // Retorna a resposta final com o status 200 OK e o JSON {"valid": true/false}
+        return ResponseEntity.ok(new ValidateTokenDTO(isValid));
+    }
+
 }

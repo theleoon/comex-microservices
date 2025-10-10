@@ -8,7 +8,9 @@ import org.springframework.stereotype.Service;
 
 import br.com.alura.comex.model.Cliente;
 import br.com.alura.comex.model.RequestClienteDTO;
+import br.com.alura.comex.model.Usuario;
 import br.com.alura.comex.repository.ClienteRepository;
+import br.com.alura.comex.repository.UsuarioRepository;
 import jakarta.persistence.EntityNotFoundException;
 
 @Service
@@ -16,6 +18,9 @@ public class ClienteService {
 
     @Autowired
     ClienteRepository clienteRepository;
+
+    @Autowired
+    UsuarioRepository usuarioRepository;
 
     @Autowired
     ModelMapper modelMapper;
@@ -33,11 +38,15 @@ public class ClienteService {
         return modelMapper.map(cliente, RequestClienteDTO.class);
     }
 
-    public RequestClienteDTO criarCliente(RequestClienteDTO dto) {
-        Cliente cliente = modelMapper.map(dto, Cliente.class);
+    public Cliente criarCliente(RequestClienteDTO dto) {
+        Usuario usuario = usuarioRepository.findById(dto.getUsuarioId()).get();
+
+        Cliente cliente = new Cliente(null, dto.getCpf(), dto.getNome(), dto.getEmail(), dto.getTelefone(), 
+            dto.getLogradouro(), dto.getBairro(), dto.getCidade(), dto.getEstado(), dto.getCep(), usuario);
+        
         clienteRepository.save(cliente);
 
-        return modelMapper.map(cliente, RequestClienteDTO.class);
+        return cliente;
     }
 
       public RequestClienteDTO atualizarCliente(Long id, RequestClienteDTO dto) {

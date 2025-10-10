@@ -5,6 +5,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.util.UriComponentsBuilder;
 
 import br.com.alura.comex.service.ClienteService;
+import br.com.alura.comex.model.Cliente;
 import br.com.alura.comex.model.RequestClienteDTO;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
@@ -25,7 +26,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 
 @RestController
 @RequestMapping("/clientes")
-public class PagamentoController {
+public class ClienteController {
 
     @Autowired
     private ClienteService service;
@@ -42,9 +43,9 @@ public class PagamentoController {
     }
 
     @PostMapping
-    public ResponseEntity<RequestClienteDTO> cadastrar(@RequestBody @Valid RequestClienteDTO dto,
+    public ResponseEntity<Cliente> cadastrar(@RequestBody @Valid RequestClienteDTO dto,
             UriComponentsBuilder uriBuilder) {
-        RequestClienteDTO cliente = service.criarCliente(dto);
+        Cliente cliente = service.criarCliente(dto);
         URI endereco = uriBuilder.path("/clientes/{id}").buildAndExpand(cliente.getId()).toUri();
 
         return ResponseEntity.created(endereco).body(cliente);

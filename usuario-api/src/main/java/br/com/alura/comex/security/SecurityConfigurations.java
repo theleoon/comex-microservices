@@ -34,6 +34,7 @@ public class SecurityConfigurations {
                             .requestMatchers(HttpMethod.POST, "/login/init").permitAll()
                             .requestMatchers(HttpMethod.POST, "/api/clientes").permitAll()
                             .requestMatchers(HttpMethod.POST, "/api/usuarios").permitAll()
+                            .requestMatchers(HttpMethod.POST, "/login/validate").permitAll()
                             .anyRequest().authenticated()
                     )
                     .addFilterBefore(securityFilter, UsernamePasswordAuthenticationFilter.class)
