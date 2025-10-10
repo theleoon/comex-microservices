@@ -1,0 +1,35 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      discovery:
+        locator:
+          enabled: true
+          lower-case-service-id: true
+      routes:
+        # Rota ÚNICA para todo o serviço de Usuários
+        - id: usuario-api-route
+          uri: lb://USUARIO-API
+          predicates:
+            - Path=/usuarios/**
+          filters:
+            # Remove o prefixo '/usuarios' antes de encaminhar
+            - StripPrefix=1
+
+        # Rota ÚNICA para todo o serviço de Produtos
+        - id: produto-api-route
+          uri: lb://PRODUTO-API
+          predicates:
+            - Path=/produtos/**
+          filters:
+            # Remove o prefixo '/produtos' antes de encaminhar
+            - StripPrefix=1
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka

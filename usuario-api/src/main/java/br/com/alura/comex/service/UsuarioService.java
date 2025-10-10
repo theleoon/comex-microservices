@@ -4,20 +4,23 @@ import br.com.alura.comex.model.Usuario;
 import br.com.alura.comex.repository.UsuarioRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.stereotype.Component;
 import org.springframework.stereotype.Service;
 
 @Service
 public class UsuarioService {
 
     @Autowired
-    private UsuarioRepository usuarioRepository;
+    private UsuarioRepository repository;
 
     @Autowired
-    private PasswordEncoder encoder;
+    private PasswordEncoder passwordEncoder;
 
-    public void save(String login, String senha) {
-        usuarioRepository.save(new Usuario(login, encoder.encode(senha)));
+    public Usuario cadastrar(Usuario usuario) {
+      
+        var senhaCriptografada = passwordEncoder.encode(usuario.getPassword());
+        usuario.setSenha(senhaCriptografada);
+
+       
+        return repository.save(usuario);
     }
-
 }

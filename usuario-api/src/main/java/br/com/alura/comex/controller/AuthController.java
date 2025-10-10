@@ -1,5 +1,6 @@
 package br.com.alura.comex.controller;
 
+import br.com.alura.comex.model.TokenValidationRequest;
 import br.com.alura.comex.model.Usuario;
 import br.com.alura.comex.repository.UsuarioRepository;
 import br.com.alura.comex.security.DadosTokenJWT;
@@ -38,7 +39,7 @@ public class AuthController {
         Usuario usuario = (Usuario) authentication.getPrincipal();
         var tokenJWT = tokenService.gerarToken(usuario);
 
-        // enviar o evento
+      
 
         return ResponseEntity.ok(new DadosTokenJWT(tokenJWT));
     }
@@ -48,8 +49,18 @@ public class AuthController {
 
         String login = "admin";
         String senha = "admin123";
-        usuarioService.save(login, senha);
+        usuarioService.cadastrar(new Usuario(login, senha));
 
         return HttpStatus.CREATED;
+    }
+    @PostMapping
+    public ResponseEntity<Void> validarToken(@RequestBody TokenValidationRequest request) {
+        try {
+            tokenService.getSubject(request.token());
+            return ResponseEntity.ok().build(); 
+        } catch (RuntimeException e) {
+            
+            return ResponseEntity.status(401).build();
+        }
     }
 }

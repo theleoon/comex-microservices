@@ -1,6 +1,8 @@
 package br.com.alura.comex.model;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -14,8 +16,14 @@ public class Usuario implements UserDetails {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    @NotBlank(message = "Login é obrigatório")
     private String login;
+
+    @NotBlank(message = "Senha é obrigatória")
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY) // IMPORTANTE PARA SEGURANÇA
     private String senha;
+
 
     public Usuario(String login, String senha) {
         this.login = login;
@@ -83,4 +91,3 @@ public class Usuario implements UserDetails {
         this.senha = senha;
     }
 }
-
