@@ -1,5 +1,6 @@
 package br.com.alura.comex.controller;
 
+import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -10,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import br.com.alura.comex.model.LoginEventDTO;
 import br.com.alura.comex.model.RequestTokenDTO;
 import br.com.alura.comex.model.Usuario;
 import br.com.alura.comex.model.ValidateTokenDTO;
@@ -35,12 +37,26 @@ public class AuthController {
     @Autowired
     private UsuarioService usuarioService;
 
+    
+    @Autowired
+    private RabbitTemplate rabbitTemplate;
+
+    private final String ROUTING_KEY = "comex.login";
+
     @PostMapping
     public ResponseEntity<Object> efetuarLogin(@RequestBody @Valid RequestAutenticacao dados) {
         var authenticationToken = new UsernamePasswordAuthenticationToken(dados.login(), dados.senha());
         var authentication = manager.authenticate(authenticationToken);
-
         var tokenJWT = tokenService.gerarToken((Usuario) authentication.getPrincipal());
+
+        if(authentication.isAuthenticated()){
+                // Envia mensagem na fila do RabbitMQ
+                var loginEvent = new LoginEventDTO(tokenJWT, dados.login(), true, "AUTH");
+                rabbitTemplate.convertAndSend(ROUTING_KEY, loginEvent.toString());
+        } else {
+                var loginEvent = new LoginEventDTO(tokenJWT, dados.login(), true, "BLOCK");
+                rabbitTemplate.convertAndSend(ROUTING_KEY, loginEvent.toString());
+        }       
 
         return ResponseEntity.ok(new DadosTokenJWT(tokenJWT));
     }

@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.util.Collections;
 
 import org.springframework.http.MediaType;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -47,6 +48,7 @@ public class SecurityFilter extends OncePerRequestFilter {
 
                 if (responseDto != null && responseDto.valid()) {
                     var authentication = new UsernamePasswordAuthenticationToken(null, null, Collections.emptyList());
+
                     SecurityContextHolder.getContext().setAuthentication(authentication);
                 }
             } catch (RestClientException e) {
